@@ -113,8 +113,10 @@ mod_canvas_server <- function(id, background, settings) {
       background()
     ))
 
-    # Sent when a download button is clicked: strokes, plus the PNG for
-    # "png"/"zip". A new list each time, so observers fire on every click.
+    # Sent when a download button is clicked: strokes, plus the combined PNG
+    # for "png"/"zip" and the transparent drawing-only PNG for
+    # "png_transparent"/"zip". A new list each time, so observers fire on
+    # every click.
     request <- reactiveVal(NULL)
     observeEvent(input$canvas_request, {
       raw <- input$canvas_request
@@ -128,7 +130,8 @@ mod_canvas_server <- function(id, background, settings) {
           raw,
           token(),
           background(),
-          need_png = kind != "json"
+          need_png = kind %in% c("png", "zip"),
+          need_transparent = kind %in% c("png_transparent", "zip")
         ),
         nonce = raw[["nonce"]]
       ))

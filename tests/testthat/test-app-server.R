@@ -88,7 +88,7 @@ test_that("assessment UI hides the general tools and undo; general UI keeps them
   g <- uis$general
   for (id in c("background", "tool", "color", "line_width", "spray_radius",
                "spray_density", "transparency", "drawing_id", "dl_json",
-               "dl_png", "dl_zip", "new_drawing")) {
+               "dl_png", "dl_png_transparent", "dl_zip", "new_drawing")) {
     expect_true(has_id(g, id), info = id)
   }
   expect_true(grepl('data-pd-action="undo"', g, fixed = TRUE))
@@ -113,7 +113,8 @@ test_that("assessment mode: a trial is saved under its trial ID", {
             token = canvas$token(),
             kind = kind,
             strokes = browser_strokes(n, offset),
-            png = if (kind != "json") data_url_png(),
+            png = if (kind %in% c("png", "zip")) data_url_png(),
+            png_transparent = if (kind %in% c("png_transparent", "zip")) data_url_png(alpha = 0),
             nonce = as.numeric(Sys.time())
           )
         )
@@ -138,7 +139,8 @@ test_that("assessment mode: a trial is saved under its trial ID", {
       files <- zip_contents(pending()$bytes)
       expect_setequal(
         names(files),
-        c("P001_spiral3_R_T1.json", "P001_spiral3_R_T1.png")
+        c("P001_spiral3_R_T1.json", "P001_spiral3_R_T1.png",
+          "P001_spiral3_R_T1_transparent.png")
       )
       x <- jsonlite::fromJSON(
         rawToChar(files[["P001_spiral3_R_T1.json"]]),

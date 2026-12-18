@@ -64,7 +64,7 @@ background_choices <- stats::setNames(
   vapply(backgrounds, `[[`, "", "label")
 )
 
-download_ids <- c("dl_json", "dl_png", "dl_zip")
+download_ids <- c("dl_json", "dl_png", "dl_png_transparent", "dl_zip")
 
 # General interface (paindraw_shiny) ----
 ui_general <- page_sidebar(
@@ -146,6 +146,12 @@ ui_general <- page_sidebar(
         class = "pd-downloads",
         mod_canvas_download_button("pad", "dl_json", "json", pd_tr("dl_json")),
         mod_canvas_download_button("pad", "dl_png", "png", pd_tr("dl_png")),
+        mod_canvas_download_button(
+          "pad",
+          "dl_png_transparent",
+          "png_transparent",
+          pd_tr("dl_png_transparent")
+        ),
         mod_canvas_download_button(
           "pad",
           "dl_zip",
@@ -238,6 +244,13 @@ ui_assessment <- page_fluid(
           "dl_png",
           "png",
           pd_tr("dl_png"),
+          class = "btn-outline-primary btn-sm"
+        ),
+        mod_canvas_download_button(
+          "pad",
+          "dl_png_transparent",
+          "png_transparent",
+          pd_tr("dl_png_transparent"),
           class = "btn-outline-primary btn-sm"
         ),
         downloadLink("dl_file", label = NULL, style = "display: none;")

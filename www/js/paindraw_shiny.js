@@ -197,14 +197,18 @@
     ctx.stroke();
   }
 
-  // Background plus all strokes again (after undo, clear, new background)
+  // All strokes again (after undo, clear, new background). The canvas pixels
+  // hold the drawing only, on a transparent background; the template is the
+  // canvas's CSS background image (see showBackground), so it is never part
+  // of the pixels. Painting strokes over transparency and showing that over
+  // the template looks the same as painting them onto the template, also for
+  // semi-transparent strokes ("source-over" compositing is associative).
   function redraw(pad) {
     const ctx = pad.ctx;
     const w = pad.canvas.width;
     const h = pad.canvas.height;
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, w, h);
-    if (pad.background) ctx.drawImage(pad.background, 0, 0, w, h);
     pad.strokes.forEach(function (stroke) {
       if (stroke.tool === 'pen') {
         drawPen(ctx, stroke);
@@ -259,16 +263,48 @@
     });
   }
 
-  // On a download click: strokes plus, for "png"/"zip", the PNG. The PNG is
-  // the canvas at its own size (w x h), background included. R builds the
-  // file and then asks us to click the hidden download link ("pd-download").
+  // The template as the canvas's CSS background, stretched to the canvas box
+  // exactly like the pixels, so it stays aligned with pointer coordinates
+  function showBackground(pad, url) {
+    pad.canvas.style.backgroundImage = url ? 'url("' + url + '")' : '';
+  }
+
+  // Template plus drawing, w x h: what the canvas shows. Composited on a
+  // temporary canvas from the drawing's own pixels, so spray dots are the
+  // ones drawn, not generated again.
+  function combinedDataURL(pad) {
+    const w = pad.canvas.width;
+    const h = pad.canvas.height;
+    const tmp = document.createElement('canvas');
+    tmp.width = w;
+    tmp.height = h;
+    const ctx = tmp.getContext('2d');
+    ctx.drawImage(pad.background, 0, 0, w, h);
+    ctx.drawImage(pad.canvas, 0, 0);
+    return tmp.toDataURL('image/png');
+  }
+
+  // Drawing only, w x h, transparent where nothing is drawn
+  function transparentDataURL(pad) {
+    return pad.canvas.toDataURL('image/png');
+  }
+
+  // On a download click: strokes plus the PNG(s) the file needs:
+  //   "png"             png: template + drawing (as before)
+  //   "png_transparent" png_transparent: drawing only
+  //   "zip"             both
+  // R builds the file and then asks us to click the hidden download link
+  // ("pd-download").
   function requestDownload(pad, kind) {
-    if (pad.current || pad.strokes.length === 0) return;
+    if (pad.current || pad.strokes.length === 0 || !pad.background) return;
+    const combined = kind === 'png' || kind === 'zip';
+    const transparent = kind === 'png_transparent' || kind === 'zip';
     Shiny.setInputValue(pad.canvas.id + '_request', {
       token: pad.token,
       kind: kind,
       strokes: JSON.stringify(pad.strokes.map(exportStroke)),
-      png: kind === 'json' ? null : pad.canvas.toDataURL('image/png'),
+      png: combined ? combinedDataURL(pad) : null,
+      png_transparent: transparent ? transparentDataURL(pad) : null,
       nonce: Date.now()
     }, { priority: 'event' }); // "event": deliver even if identical to the last one
   }
@@ -299,6 +335,7 @@
       pad.current = null;
       pad.pointerId = null;
       pad.background = null;
+      showBackground(pad, null);
       setLocked(pad, false);
       pad.canvas.width = msg.w; // setting the size also blanks the canvas
       pad.canvas.height = msg.h;
@@ -309,6 +346,7 @@
       img.onload = function () {
         if (loadId !== pad.loadCount) return; // a newer background was chosen
         pad.background = img;
+        showBackground(pad, msg.url);
         redraw(pad);
       };
       img.onerror = function () {

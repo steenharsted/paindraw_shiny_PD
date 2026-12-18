@@ -201,14 +201,24 @@ pd_validate_strokes <- function(
 #' @param token The token the server expects. A state with another token
 #'   belongs to an earlier background/drawing and is ignored.
 #' @param background Entry from `pd_backgrounds()`.
-#' @param need_png Must `raw` contain the PNG data URL?
-#' @return list(n, strokes, strokes_json, png, error)
-pd_canvas_state <- function(raw, token, background, need_png = FALSE) {
+#' @param need_png Must `raw` contain the PNG data URL `png` (template and
+#'   drawing)?
+#' @param need_transparent Must `raw` contain `png_transparent` (drawing
+#'   only, transparent background)?
+#' @return list(n, strokes, strokes_json, png, png_transparent, error)
+pd_canvas_state <- function(
+  raw,
+  token,
+  background,
+  need_png = FALSE,
+  need_transparent = FALSE
+) {
   state <- function(
     n = 0L,
     strokes = list(),
     strokes_json = NULL,
     png = NULL,
+    png_transparent = NULL,
     error = NULL
   ) {
     list(
@@ -216,6 +226,7 @@ pd_canvas_state <- function(raw, token, background, need_png = FALSE) {
       strokes = strokes,
       strokes_json = strokes_json,
       png = png,
+      png_transparent = png_transparent,
       error = error
     )
   }
@@ -242,14 +253,22 @@ pd_canvas_state <- function(raw, token, background, need_png = FALSE) {
     return(state())
   }
 
+  is_png_url <- function(png) {
+    pd_is_string(png) &&
+      nchar(png, type = "bytes") <= pd_config$max_png_chars &&
+      startsWith(png, "data:image/png;base64,")
+  }
   png <- NULL
   if (need_png) {
     png <- raw[["png"]]
-    if (
-      !pd_is_string(png) ||
-        nchar(png, type = "bytes") > pd_config$max_png_chars ||
-        !startsWith(png, "data:image/png;base64,")
-    ) {
+    if (!is_png_url(png)) {
+      return(state(error = "the image data is missing or invalid."))
+    }
+  }
+  png_transparent <- NULL
+  if (need_transparent) {
+    png_transparent <- raw[["png_transparent"]]
+    if (!is_png_url(png_transparent)) {
       return(state(error = "the image data is missing or invalid."))
     }
   }
@@ -257,6 +276,8 @@ pd_canvas_state <- function(raw, token, background, need_png = FALSE) {
     n = length(res),
     strokes = res,
     strokes_json = raw[["strokes"]],
-    png = png
+    png = png,
+    png_transparent = png_transparent
   )
 }
+

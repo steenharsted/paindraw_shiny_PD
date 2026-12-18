@@ -122,3 +122,24 @@ test_that("pd_canvas_state ignores stale tokens and validates the rest", {
   st <- pd_canvas_state(modifyList(raw, list(strokes = "[1]")), 3L, bg)
   expect_match(st$error, "not an object")
 })
+
+test_that("pd_canvas_state checks the transparent PNG only when asked for", {
+  bg <- test_background()
+  raw <- list(
+    token = 3L,
+    strokes = as.character(jsonlite::toJSON(list(raw_stroke()), auto_unbox = TRUE, null = "null")),
+    png = "data:image/png;base64,AAAA",
+    png_transparent = "data:image/png;base64,BBBB"
+  )
+  st <- pd_canvas_state(raw, 3L, bg, need_png = TRUE)
+  expect_null(st$png_transparent)
+  st <- pd_canvas_state(raw, 3L, bg, need_png = TRUE, need_transparent = TRUE)
+  expect_equal(st$png_transparent, raw$png_transparent)
+  expect_equal(st$png, raw$png)
+  st <- pd_canvas_state(raw["png_transparent" != names(raw)], 3L, bg,
+                        need_transparent = TRUE)
+  expect_match(st$error, "image data")
+  bad <- modifyList(raw, list(png_transparent = "javascript:alert(1)"))
+  expect_match(pd_canvas_state(bad, 3L, bg, need_transparent = TRUE)$error,
+               "image data")
+})
