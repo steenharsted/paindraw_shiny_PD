@@ -4,7 +4,7 @@ pd_config <- list(
   app_name = "paindraw_shiny",
   # paindrawEM clamps the canvas width to this (redcap_module_save_configuration)
   max_canvas_width = 796L,
-  default_background = "bg_full_body",
+  default_background = "bg_spiral",
   # Header logo, relative to www/. Set to NULL to show no logo.
   logo = "img/paindraw-shiny-logo.png",
   max_id_chars = 100L,
@@ -17,7 +17,7 @@ pd_config <- list(
 
 # paindrawEM defaults (parseModuleSettings)
 pd_tool_defaults <- list(
-  tool = "spray",
+  tool = "pen",
   color = "#fc3d03",
   line_width = 3L,
   spray_radius = 5L,

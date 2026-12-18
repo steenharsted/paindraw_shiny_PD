@@ -60,6 +60,7 @@ ui <- page_sidebar(
   tags$head(tags$link(rel = "stylesheet", href = "css/app.css")),
   sidebar = sidebar(
     width = 300,
+    open = "closed",
     selectInput(
       "background",
       pd_tr("background_label"),
@@ -112,7 +113,7 @@ ui <- page_sidebar(
       pd_tr("transparency_label"),
       min = pd_tool_ranges$transparency[1],
       max = pd_tool_ranges$transparency[2],
-      value = pd_tool_defaults$transparency,
+      value = pd_default_transparency(pd_tool_defaults$tool),
       step = 1,
       post = " %"
     ),

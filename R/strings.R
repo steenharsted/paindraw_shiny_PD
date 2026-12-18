@@ -51,9 +51,9 @@ pd_strings <- list(
 
   # Footer (%s = app version)
   footer = paste(
-    "paindraw_shiny v%s by Steen Harsted and S\u00f8ren O'Neill.",
+    "paindraw_shiny_PD v%s by Steen Harsted and S\u00f8ren O'Neill.",
     "Free software under the GNU GPL (version 3 or later).",
-    "If you use it in research, please cite paindraw_shiny and paindrawR.",
+    "If you use it in research, please cite paindraw_shiny_PD and paindrawR.",
     "Nothing you draw is stored on the server."
   ),
 

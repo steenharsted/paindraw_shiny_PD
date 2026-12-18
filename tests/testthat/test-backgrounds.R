@@ -18,13 +18,16 @@ test_that("canvas width is clamped to 796 px as in paindrawEM", {
 
 test_that("the registry has dims and md5 of the served files", {
   bgs <- pd_backgrounds(file.path(app_dir, "www", "backgrounds"))
-  expect_true("bg_zealand" %in% names(bgs))
-  z <- bgs$bg_zealand
-  expect_equal(z$file, "bg_zealand.png")
-  expect_equal(c(z$w, z$h), c(705L, 1102L))
-  # Same bytes as zealand.png used in the paindrawR reference JSON
-  expect_equal(z$md5, "bfea4dfa78c3f7fbe68cd312450d6cef")
-  expect_equal(z$url, "backgrounds/bg_zealand.png")
+  expect_setequal(
+    names(bgs),
+    c("bg_circle", "bg_spiral", "bg_spiral_5", "bg_star")
+  )
+  sp <- bgs$bg_spiral
+  expect_equal(sp$file, "bg_spiral.png")
+  expect_equal(c(sp$w, sp$h), c(500L, 500L))
+  expect_equal(sp$md5, "ec6e7e3614b44a9119516a73291721a1")
+  expect_equal(sp$url, "backgrounds/bg_spiral.png")
+  expect_true(pd_config$default_background %in% names(bgs))
   for (bg in bgs) {
     expect_lte(bg$w, 796L)
   }
