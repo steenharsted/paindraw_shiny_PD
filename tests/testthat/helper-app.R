@@ -76,6 +76,19 @@ expect_schema_1_0 <- function(json) {
     testthat::expect_true(all(schema_stroke_keys %in% names(s)))
     testthat::expect_true(is_int(s$stroke_id) && s$stroke_id >= 1)
     testthat::expect_true(s$draw_input_type %in% c("mouse", "touch"))
+    # Optional pointer_type (see the schema's description)
+    if (!is.null(s$pointer_type)) {
+      testthat::expect_true(
+        s$pointer_type %in%
+          unlist(schema$`$defs`$stroke$properties$pointer_type$enum)
+      )
+      if (s$pointer_type == "mouse") {
+        testthat::expect_identical(s$draw_input_type, "mouse")
+      }
+      if (s$pointer_type %in% c("touch", "pen")) {
+        testthat::expect_identical(s$draw_input_type, "touch")
+      }
+    }
     testthat::expect_true(s$tool %in% c("spray", "pen"))
     testthat::expect_true(
       is_str(s$color) && grepl("^#[0-9A-Fa-f]{6}$", s$color)

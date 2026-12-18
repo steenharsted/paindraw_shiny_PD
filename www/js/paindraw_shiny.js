@@ -78,6 +78,15 @@
     };
   }
 
+  // ---- Physical input device ----------------------------------------------
+  // The Pointer Events pointerType ("mouse", "touch" or "pen" = stylus, e.g.
+  // Apple Pencil). Empty or other values (older browsers) give "unknown".
+  // This is the device, not the drawing tool (stroke.tool: pen or spray).
+  function pointerType(e) {
+    const t = e.pointerType;
+    return t === 'mouse' || t === 'touch' || t === 'pen' ? t : 'unknown';
+  }
+
   function inside(pad, pt) {
     return pt.x >= 0 && pt.y >= 0 && pt.x < pad.canvas.width && pt.y < pad.canvas.height;
   }
@@ -95,10 +104,13 @@
     // Settings are captured per stroke, at stroke start (as paindrawEM)
     const s = pad.settings;
     const spray = s.tool === 'spray';
+    const pointer = pointerType(e);
     pad.current = {
       stroke_id: pad.strokes.length + 1,
       // A stylus counts as touch, like paindrawEM's touch emulation
-      draw_input_type: e.pointerType === 'mouse' ? 'mouse' : 'touch',
+      // (unchanged); the device itself is kept in the optional pointer_type
+      draw_input_type: pointer === 'mouse' ? 'mouse' : 'touch',
+      pointer_type: pointer,
       tool: s.tool,
       color: s.color,
       line_width: s.line_width,
@@ -224,11 +236,12 @@
   }
 
   // ---- Report the drawing to R --------------------------------------------
-  // Only the schema 1.0 stroke keys, in schema order (no seed or random)
+  // Only the schema 1.0 stroke keys, in schema order (no seed or random),
+  // plus the optional pointer_type after draw_input_type
   function exportStroke(s) {
     return {
       stroke_id: s.stroke_id, draw_input_type: s.draw_input_type,
-      tool: s.tool, color: s.color, line_width: s.line_width,
+      pointer_type: s.pointer_type, tool: s.tool, color: s.color, line_width: s.line_width,
       spray_density: s.spray_density, spray_radius: s.spray_radius,
       alpha: s.alpha, scale_factor: s.scale_factor,
       device_pixel_ratio: s.device_pixel_ratio, points: s.points

@@ -2,6 +2,10 @@
 # Checks the stroke rules of PainDraw schema 1.0 ($defs/stroke), plus limits
 # and a bounds check of our own. The browser is untrusted: validate everything.
 
+# Allowed values of the optional stroke key pointer_type: the physical input
+# device of the stroke (Pointer Events pointerType), not the drawing tool
+pd_pointer_types <- c("mouse", "touch", "pen", "unknown")
+
 pd_abort <- function(...) {
   stop(structure(
     class = c("pd_validation_error", "error", "condition"),
@@ -100,6 +104,21 @@ pd_validate_strokes <- function(
     ) {
       bad("draw_input_type")
     }
+    # Optional; absent (or null) in older files and other writers
+    pointer <- d[["pointer_type"]]
+    if (!is.null(pointer)) {
+      if (!pd_is_string(pointer) || !pointer %in% pd_pointer_types) {
+        bad("pointer_type")
+      }
+      # Must agree with draw_input_type: a mouse is "mouse", a finger or
+      # stylus "touch"; "unknown" may go with either
+      if (
+        (pointer == "mouse" && d[["draw_input_type"]] != "mouse") ||
+          (pointer %in% c("touch", "pen") && d[["draw_input_type"]] != "touch")
+      ) {
+        bad("pointer_type")
+      }
+    }
     if (!pd_is_string(d[["tool"]]) || !d[["tool"]] %in% c("spray", "pen")) {
       bad("tool")
     }
@@ -151,9 +170,10 @@ pd_validate_strokes <- function(
       xy
     })
 
-    out[[i]] <- list(
+    stroke <- list(
       stroke_id = as.integer(d[["stroke_id"]]),
       draw_input_type = d[["draw_input_type"]],
+      pointer_type = pointer, # dropped below when absent
       tool = d[["tool"]],
       color = d[["color"]],
       line_width = as.integer(d[["line_width"]]),
@@ -164,6 +184,12 @@ pd_validate_strokes <- function(
       device_pixel_ratio = as.numeric(d[["device_pixel_ratio"]]),
       points = p
     )
+    # Keep an absent pointer_type absent (not null): older files are
+    # passed on unchanged
+    if (is.null(pointer)) {
+      stroke$pointer_type <- NULL
+    }
+    out[[i]] <- stroke
   }
   out
 }
