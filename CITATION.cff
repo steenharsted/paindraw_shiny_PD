@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use paindraw_shiny_PD in research, please cite it as paindraw_shiny."
-title: "paindraw_shiny: collect pain drawings in the paindrawR data format"
+message: "If you use paindraw_shiny_PD in research, please cite it as below."
+title: "paindraw_shiny_PD: collect geometric drawing tests in the paindrawR data format"
 type: software
 version: 0.1.0
 license: GPL-3.0-or-later
-repository-code: "https://github.com/steenharsted/paindraw_shiny"
-url: "https://github.com/steenharsted/paindraw_shiny"
+repository-code: "https://github.com/steenharsted/paindraw_shiny_PD"
+url: "https://github.com/steenharsted/paindraw_shiny_PD"
 authors:
   - family-names: Harsted
     given-names: Steen
@@ -15,3 +15,12 @@ authors:
     given-names: Søren
     email: soeren.oneill@rsyd.dk
     orcid: "https://orcid.org/0000-0002-8064-7001"
+references:
+  - type: software
+    title: "paindraw_shiny: collect pain drawings in the paindrawR data format"
+    url: "https://github.com/steenharsted/paindraw_shiny"
+    authors:
+      - family-names: Harsted
+        given-names: Steen
+      - family-names: O'Neill
+        given-names: Søren

@@ -5,22 +5,39 @@
 #' One entry per `bg_*.png` in `dir`, named by file name without extension.
 #' `w`/`h` are the canvas size (native size, clamped as paindrawEM does) and
 #' `md5` is computed on the exact bytes that are served to the browser.
+#'
+#' @param templates Named list of known templates (see `pd_templates`). A
+#'   known template gets its `label` and is listed first, in registry order;
+#'   other backgrounds get a label derived from the file name and follow in
+#'   alphabetical order.
 pd_backgrounds <- function(
   dir = "www/backgrounds",
-  url_prefix = "backgrounds"
+  url_prefix = "backgrounds",
+  templates = pd_templates
 ) {
   files <- sort(list.files(dir, pattern = "^bg_.*\\.png$", full.names = TRUE))
   if (length(files) == 0) {
     stop("No backgrounds found in ", dir, call. = FALSE)
   }
+  keys <- tools::file_path_sans_ext(basename(files))
+  known <- match(keys, names(templates))
+  files <- files[order(is.na(known), known, keys)]
+
   bgs <- lapply(files, function(f) {
     bytes <- readBin(f, "raw", file.size(f))
     native <- pd_png_dims(bytes)
     canvas <- pd_canvas_size(native[["width"]], native[["height"]])
+    key <- tools::file_path_sans_ext(basename(f))
+    template <- templates[[key]]
     list(
-      key = tools::file_path_sans_ext(basename(f)),
+      key = key,
       file = basename(f),
-      label = pd_background_label(basename(f)),
+      label = if (is.null(template$label)) {
+        pd_background_label(basename(f))
+      } else {
+        template$label
+      },
+      template = template,
       url = paste0(url_prefix, "/", basename(f)),
       md5 = unname(tools::md5sum(f)),
       native_w = native[["width"]],

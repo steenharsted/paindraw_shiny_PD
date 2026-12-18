@@ -1,10 +1,11 @@
 # App-wide constants. Immutable, so safe to share between sessions.
 
 pd_config <- list(
-  app_name = "paindraw_shiny",
+  # Written to the JSON `app` key and the PNG `Software` chunk
+  app_name = "paindraw_shiny_PD",
   # paindrawEM clamps the canvas width to this (redcap_module_save_configuration)
   max_canvas_width = 796L,
-  default_background = "bg_spiral",
+  default_background = "bg_spiral_3",
   # Header logo, relative to www/. Set to NULL to show no logo.
   logo = "img/paindraw-shiny-logo.png",
   max_id_chars = 100L,

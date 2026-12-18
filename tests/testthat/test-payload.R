@@ -27,7 +27,7 @@ test_that("values and types follow schema 1.0", {
   x <- jsonlite::fromJSON(json, simplifyVector = FALSE)
   expect_identical(x$schema_version, "1.0")
   expect_identical(x$module_version, "0.1.0")
-  expect_identical(x$app, "paindraw_shiny")
+  expect_identical(x$app, "paindraw_shiny_PD")
   expect_identical(x$drawing_id, "P01")
   expect_identical(x$timestamp, "2026-11-12T10:11:12Z")
   expect_identical(x$width, 100L)

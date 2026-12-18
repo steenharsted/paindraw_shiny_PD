@@ -1,10 +1,10 @@
 # All user-facing text. A translation is a change to this file only.
 
 pd_strings <- list(
-  app_title = "Pain drawing",
+  app_title = "Geometric drawing tests",
 
   # Sidebar
-  background_label = "Background image",
+  background_label = "Template",
   tool_label = "Tool",
   tool_spray = "Spray",
   tool_pen = "Pen",

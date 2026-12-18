@@ -15,7 +15,7 @@ test_that("PNG gets Software, drawing_id and schema_version and keeps its size",
   expect_equal(
     attr(img, "info")$text,
     c(
-      Software = "paindraw_shiny 0.1.0",
+      Software = "paindraw_shiny_PD 0.1.0",
       drawing_id = "P01",
       schema_version = "1.0"
     )
