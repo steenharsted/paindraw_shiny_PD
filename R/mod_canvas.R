@@ -1,6 +1,14 @@
 # Shiny module: the drawing canvas and its bridge to www/js/paindraw_shiny.js
 
-mod_canvas_ui <- function(id) {
+#' @param undo Show the undo button? (Hidden in assessment mode.)
+#' @param clear_label,clear_confirm Label and confirmation text of the button
+#'   that clears the whole drawing ("Restart trial" in assessment mode).
+mod_canvas_ui <- function(
+  id,
+  undo = TRUE,
+  clear_label = pd_tr("clear"),
+  clear_confirm = pd_tr("clear_confirm")
+) {
   ns <- NS(id)
   canvas_id <- ns("canvas")
   action_button <- function(action, label, ...) {
@@ -25,11 +33,11 @@ mod_canvas_ui <- function(id) {
     ),
     div(
       class = "pd-canvas-actions",
-      action_button("undo", pd_tr("undo")),
+      if (undo) action_button("undo", pd_tr("undo")),
       action_button(
         "clear",
-        pd_tr("clear"),
-        `data-pd-confirm` = pd_tr("clear_confirm")
+        clear_label,
+        `data-pd-confirm` = clear_confirm
       )
     )
   )
@@ -80,13 +88,16 @@ mod_canvas_server <- function(id, background, settings) {
       )
     })
 
+    # The token is computed before the message is built: a side effect inside
+    # a lazily evaluated argument would depend on the message being serialised
     observe({
       bg <- background()
+      tok <- next_token()
       session$sendCustomMessage(
         "pd-background",
         list(
           id = canvas_id,
-          token = next_token(),
+          token = tok,
           url = bg$url,
           w = bg$w,
           h = bg$h,
@@ -124,12 +135,27 @@ mod_canvas_server <- function(id, background, settings) {
     })
 
     clear <- function() {
+      tok <- next_token()
+      session$sendCustomMessage("pd-clear", list(id = canvas_id, token = tok))
+    }
+
+    # Locked: no new strokes until the drawing is cleared or the background
+    # changes (used once an assessment trial has been saved)
+    lock <- function(locked = TRUE) {
       session$sendCustomMessage(
-        "pd-clear",
-        list(id = canvas_id, token = next_token())
+        "pd-lock",
+        list(id = canvas_id, locked = locked)
       )
     }
 
-    list(state = state, request = request, clear = clear, canvas_id = canvas_id)
+    list(
+      state = state,
+      request = request,
+      clear = clear,
+      lock = lock,
+      canvas_id = canvas_id,
+      # Current token, read-only (for tests)
+      token = reactive(token())
+    )
   })
 }

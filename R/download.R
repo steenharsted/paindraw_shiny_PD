@@ -26,6 +26,7 @@ pd_download_problem <- function(state, id_check) {
 #' @param background Entry from `pd_backgrounds()`.
 #' @param state From `pd_canvas_state()`; must include `png` unless kind is "json".
 #' @param version App version.
+#' @param assessment Optional assessment metadata, see `pd_build_payload()`.
 #' @return list(filename, bytes)
 pd_make_download <- function(
   kind,
@@ -33,13 +34,21 @@ pd_make_download <- function(
   background,
   state,
   version,
-  time = Sys.time()
+  time = Sys.time(),
+  assessment = NULL
 ) {
   kind <- match.arg(kind, pd_download_kinds)
   stem <- pd_file_stem(id)
 
   json <- function() {
-    payload <- pd_build_payload(id, background, state$strokes, version, time)
+    payload <- pd_build_payload(
+      id,
+      background,
+      state$strokes,
+      version,
+      time,
+      assessment
+    )
     charToRaw(enc2utf8(pd_payload_json(payload)))
   }
   png <- function() {

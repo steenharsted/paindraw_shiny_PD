@@ -1,6 +1,10 @@
 # App-wide constants. Immutable, so safe to share between sessions.
 
 pd_config <- list(
+  # "assessment": standardised drawing tests (see R/assessment.R).
+  # "general": the general paindraw_shiny interface with all drawing tools.
+  # Can be set with the environment variable PAINDRAW_SHINY_MODE.
+  mode = Sys.getenv("PAINDRAW_SHINY_MODE", "assessment"),
   # Written to the JSON `app` key and the PNG `Software` chunk
   app_name = "paindraw_shiny_PD",
   # paindrawEM clamps the canvas width to this (redcap_module_save_configuration)

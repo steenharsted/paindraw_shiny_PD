@@ -16,6 +16,43 @@
   -webkit-touch-callout: none;
 }
 
+/* A saved assessment trial: no new strokes until restart / next trial */
+.pd-canvas.pd-locked {
+  cursor: not-allowed;
+}
+
+/* Assessment mode */
+.pd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.pd-app-title {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.pd-header .pd-logo {
+  height: 60px;
+}
+
+.pd-instructions {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.pd-instructions p {
+  margin: 0.25rem 0 0;
+}
+
+.pd-drawing-id {
+  font-family: var(--bs-font-monospace);
+  word-break: break-all;
+}
+
 .pd-canvas-actions {
   display: flex;
   gap: 0.5rem;

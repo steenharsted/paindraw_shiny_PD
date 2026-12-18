@@ -57,6 +57,55 @@ pd_strings <- list(
     "Nothing you draw is stored on the server."
   ),
 
+  # Assessment mode (R/assessment.R)
+  trial_title = "Trial",
+  participant_label = "Participant ID",
+  test_label = "Test",
+  hand_label = "Hand",
+  hand_left = "Left",
+  hand_right = "Right",
+  trial_label = "Trial number",
+  drawing_id_label = "Drawing ID:",
+  drawing_id_pending = "(incomplete)",
+  restart_trial = "Restart trial",
+  restart_confirm = "Restart the trial? The current drawing will be deleted.",
+  next_trial = "Next trial",
+  dl_trial = "Save trial (zip)",
+  status_saved_trial = "Saved as '%s'. Press 'Next trial' to continue.",
+  participant_empty = "Enter a participant ID.",
+  participant_too_long = "The participant ID can have at most %d characters.",
+  test_missing = "Select a test.",
+  hand_missing = "Select the hand used.",
+  trial_invalid = "Enter a trial number from 1 to %d.",
+  trial_locked = paste(
+    "This drawing has been saved as '%s'.",
+    "Press 'Next trial' or 'Restart trial' to draw another."
+  ),
+  confirm_next_title = "Start the next trial?",
+  confirm_next_body = "The current drawing has not been saved and will be lost.",
+
+  # Participant instructions (Danish). Proposed wording, subject to approval
+  # by the research team. %d = number of repetitions (pd_assessment).
+  instructions_title = "Instruktion",
+  instr_spiral = paste(
+    "Start i midten af spiralen.",
+    "F\u00f8lg linjen udad s\u00e5 pr\u00e6cist som muligt i et behageligt",
+    "tempo, helst uden at l\u00f8fte pennen.",
+    "St\u00f8t ikke h\u00e5nden p\u00e5 sk\u00e6rmen."
+  ),
+  instr_circle = paste(
+    "Start ved det markerede punkt.",
+    "Tegn cirklen med uret %d gange i tr\u00e6k i et behageligt tempo",
+    "uden bevidst at l\u00f8fte pennen.",
+    "St\u00f8t ikke h\u00e5nden p\u00e5 sk\u00e6rmen."
+  ),
+  instr_star = paste(
+    "Start i midten.",
+    "F\u00f8lg hver linje udad til dens endepunkt og tilbage til midten.",
+    "Forts\u00e6t med uret, og begynd med linjen, der peger opad."
+  ),
+  instr_star_reps = "Gennemf\u00f8r stjernen %d gange.",
+
   # Dialogues
   confirm_bg_title = "Change background?",
   confirm_bg_body = "Changing the background clears the current drawing.",

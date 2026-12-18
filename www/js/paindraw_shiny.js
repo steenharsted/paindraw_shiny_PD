@@ -53,7 +53,8 @@
       strokes: [],      // finished strokes
       current: null,    // the stroke being drawn, or null
       pointerId: null,  // the pointer (mouse/finger/stylus) drawing it
-      under: null       // pen only: canvas pixels from before the current stroke
+      under: null,      // pen only: canvas pixels from before the current stroke
+      locked: false     // no new strokes (a saved assessment trial); see setLocked
     };
     canvas.addEventListener('pointerdown', function (e) { onDown(pad, e); });
     canvas.addEventListener('pointermove', function (e) { onMove(pad, e); });
@@ -83,7 +84,7 @@
 
   // ---- Pointer events (mouse, touch and stylus alike) ---------------------
   function onDown(pad, e) {
-    if (!pad.background || pad.current || !e.isPrimary) return; // one pointer at a time
+    if (!pad.background || pad.current || pad.locked || !e.isPrimary) return; // one pointer at a time
     if (e.pointerType === 'mouse' && e.button !== 0) return;     // left button only
     const pt = canvasPoint(pad, e);
     if (!inside(pad, pt)) return;
@@ -212,8 +213,14 @@
   function clear(pad) {
     if (pad.current) return;
     pad.strokes = [];
+    setLocked(pad, false);
     redraw(pad);
     report(pad);
+  }
+
+  function setLocked(pad, locked) {
+    pad.locked = !!locked;
+    pad.canvas.classList.toggle('pd-locked', pad.locked);
   }
 
   // ---- Report the drawing to R --------------------------------------------
@@ -279,6 +286,7 @@
       pad.current = null;
       pad.pointerId = null;
       pad.background = null;
+      setLocked(pad, false);
       pad.canvas.width = msg.w; // setting the size also blanks the canvas
       pad.canvas.height = msg.h;
       report(pad);
@@ -304,6 +312,12 @@
       pad.current = null;
       pad.pointerId = null;
       clear(pad);
+    });
+
+    // Lock/unlock the canvas for new strokes
+    Shiny.addCustomMessageHandler('pd-lock', function (msg) {
+      const pad = getPad(msg.id);
+      if (pad) setLocked(pad, msg.locked);
     });
 
     // Enable/disable the download buttons
